@@ -1,0 +1,136 @@
+:root {
+  --ink: #f4f0e5;
+  --muted: #a9b5ad;
+  --gold: #edbd62;
+  --gold-bright: #ffd47e;
+  --teal: #0d3331;
+  --panel: rgba(7, 23, 25, .78);
+  --line: rgba(229, 212, 167, .2);
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #071b1d; color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+body { user-select: none; -webkit-user-select: none; }
+canvas { display: block; }
+body > canvas { position: fixed; inset: 0; z-index: 0; }
+button { font: inherit; color: inherit; }
+#place { position: fixed; z-index: 5; left: 22px; top: 20px; display: flex; align-items: center; gap: 11px; text-shadow: 0 2px 12px #000; }
+.place-mark { width: 9px; height: 9px; background: var(--gold); border-radius: 50%; box-shadow: 0 0 0 5px rgba(237,189,98,.12), 0 0 18px rgba(237,189,98,.7); }
+#place small { display: block; color: #d3cbb8; font: 9px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .18em; margin-bottom: 3px; }
+#place strong { font: 700 16px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: .01em; }
+#top-actions { position: fixed; z-index: 5; left: 50%; top: 18px; transform: translateX(-50%); display: flex; gap: 5px; padding: 5px; border: 1px solid var(--line); border-radius: 8px; background: rgba(5,21,22,.7); backdrop-filter: blur(12px); }
+.icon-btn { width: 56px; height: 47px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 0; border-radius: 5px; color: #d8d9cd; background: transparent; cursor: pointer; transition: .18s ease; }
+.icon-btn span { font-size: 19px; line-height: 20px; color: var(--gold); }
+.icon-btn small { font: 8px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .12em; color: #b6c0b7; }
+.icon-btn:hover, .icon-btn:focus-visible { background: rgba(237,189,98,.13); outline: 1px solid rgba(237,189,98,.45); }
+.pause-action { border-left: 1px solid var(--line); margin-left: 4px; border-radius: 0 5px 5px 0; }
+#map-wrap { position: fixed; z-index: 4; right: 20px; top: 18px; width: 190px; padding: 10px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel); box-shadow: 0 12px 32px #0005; backdrop-filter: blur(12px); }
+.map-heading { display: flex; align-items: center; justify-content: space-between; padding: 0 2px 8px; font: 9px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .16em; color: #c6c7b8; }
+.map-live { color: #83c6a2; letter-spacing: .08em; }
+#map { width: 168px; height: 168px; border-radius: 5px; border: 1px solid rgba(235,222,182,.13); background: #142c2e; }
+.map-legend { display: flex; justify-content: space-between; gap: 6px; padding-top: 7px; color: #adb9af; font: 8px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; }
+.map-legend span { display: flex; align-items: center; gap: 5px; }
+.map-legend i { display: block; width: 7px; height: 7px; border-radius: 50%; }
+.legend-player { background: #ffd16a; box-shadow: 0 0 7px #ffd16a; }
+.legend-landmark { background: #4a9a82; }
+#hud { position: fixed; z-index: 4; left: 22px; bottom: 22px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.speed-card { width: 210px; padding: 13px 16px 11px; border: 1px solid rgba(237,189,98,.36); border-radius: 8px; background: linear-gradient(140deg, rgba(7,25,26,.92), rgba(8,40,38,.73)); box-shadow: 0 12px 32px #0006; backdrop-filter: blur(14px); }
+.speed-top, .speed-bottom { display: flex; align-items: center; justify-content: space-between; color: #b5c0b6; font: 9px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .14em; }
+.speed-unit { color: var(--gold); }
+.speed-line { display: flex; align-items: baseline; gap: 8px; margin: -2px 0 2px; }
+#spd { font: 700 64px/.98 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: -.07em; color: #f6edda; font-variant-numeric: tabular-nums; text-shadow: 0 0 22px rgba(237,189,98,.17); }
+.speed-max { color: #63736e; font: 12px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; }
+.rpm-track { height: 4px; border-radius: 4px; background: #29433f; overflow: hidden; margin: 9px 0 9px; }
+.rpm-track i { display: block; width: 100%; height: 100%; background: linear-gradient(90deg, #5d9f7c, #e2b761, #c65f45); transform: scaleX(0); transform-origin: left center; transition: transform .1s linear; }
+.speed-bottom { font-size: 8px; letter-spacing: .12em; }
+.engine-dot { width: 6px; height: 6px; border-radius: 50%; background: #7dc49c; box-shadow: 0 0 8px #7dc49c; }
+#info { color: #d1d6cc; font: 9px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .08em; text-shadow: 0 2px 8px #000; }
+#status-strip { position: fixed; z-index: 4; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: 0; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: rgba(5,21,22,.72); backdrop-filter: blur(12px); }
+#status-strip span { padding: 10px 14px; border-right: 1px solid rgba(229,212,167,.13); color: #d2d8ce; font: 9px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .09em; white-space: nowrap; }
+#status-strip span:last-child { border-right: 0; }
+.status-dot { display: inline-block; width: 6px; height: 6px; margin: 0 6px 1px 0; border-radius: 50%; background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+#desktop-help { position: fixed; z-index: 4; right: 22px; bottom: 22px; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 13px; max-width: 330px; color: #e2e3d8; font: 9px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; text-shadow: 0 2px 6px #000; }
+#desktop-help span { display: inline-flex; align-items: center; gap: 3px; }
+kbd { min-width: 19px; padding: 3px 5px; border: 1px solid rgba(231,219,184,.34); border-bottom-width: 2px; border-radius: 3px; background: rgba(5,17,18,.67); color: #f4e6c3; font: 9px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; text-align: center; }
+.overlay { position: fixed; z-index: 10; inset: 0; display: flex; align-items: center; justify-content: flex-start; padding: clamp(24px, 7vw, 110px); background: linear-gradient(90deg, rgba(4,17,18,.97) 0%, rgba(5,22,23,.91) 42%, rgba(5,24,24,.4) 100%), linear-gradient(0deg, rgba(3,14,15,.35), transparent 65%); backdrop-filter: blur(3px); }
+.overlay::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 7px; background: linear-gradient(180deg, transparent, var(--gold), transparent); opacity: .75; }
+.start-card, .pause-card { position: relative; width: min(600px, 95vw); }
+.eyebrow { display: flex; align-items: center; gap: 11px; margin-bottom: 22px; color: #d8c99f; font: 10px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .23em; }
+.eyebrow-line { width: 32px; height: 1px; background: var(--gold); }
+h1, h2 { margin: 0; color: #f4f0e5; font: 700 clamp(48px, 7.2vw, 90px)/.89 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: -.075em; }
+h1 em, h2 em { color: var(--gold); font-style: normal; }
+.start-copy { max-width: 455px; margin: 25px 0 24px; color: #c3cbc1; font-size: 14px; line-height: 1.8; }
+.feature-row { display: flex; gap: 30px; margin-bottom: 29px; }
+.feature-row div { display: flex; flex-direction: column; gap: 5px; }
+.feature-row b { color: var(--gold); font: 11px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; }
+.feature-row span { color: #b3c0b6; font-size: 11px; }
+.primary-btn { width: min(340px, 100%); min-height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 23px; border: 1px solid #f2c774; border-radius: 4px; background: linear-gradient(110deg, #d29a45, #edbd62); color: #162521; cursor: pointer; box-shadow: 0 7px 28px rgba(194,135,51,.22); font: 800 11px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .13em; transition: .2s ease; }
+.primary-btn b { font: 24px system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+.primary-btn:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 12px 32px rgba(194,135,51,.32); }
+.start-hint { margin-top: 20px; color: #9aaba1; font-size: 10px; }
+.start-keys { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 15px; color: #b6c2b8; font: 9px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; }
+.start-keys span { display: inline-flex; align-items: center; gap: 4px; }
+.overlay-foot { position: absolute; left: clamp(24px, 7vw, 110px); right: clamp(24px, 7vw, 110px); bottom: 22px; display: flex; justify-content: space-between; color: #8f9e94; font: 8px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .17em; }
+.hidden { display: none !important; }
+.pause-card { max-width: 520px; }
+.pause-card h2 { font-size: clamp(52px, 7vw, 76px); }
+.pause-card p { margin: 24px 0; color: #c3cbc1; line-height: 1.7; }
+.secondary-btn { display: block; margin-top: 12px; padding: 12px 0; border: 0; background: transparent; color: #d4c49b; cursor: pointer; font: 10px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; letter-spacing: .13em; }
+#touch-controls { display: none; }
+@media (max-width: 900px) {
+  #top-actions { top: auto; bottom: 18px; left: 50%; transform: translateX(-50%); }
+  #map-wrap { width: 154px; right: 12px; top: 12px; padding: 8px; }
+  #map { width: 136px; height: 136px; }
+  #place { left: 14px; top: 14px; }
+  #place strong { font-size: 13px; }
+  #status-strip { bottom: 82px; }
+  #status-strip span { padding: 8px 9px; font-size: 8px; }
+  #hud { left: 14px; bottom: 90px; }
+  .speed-card { width: 160px; padding: 10px 12px; }
+  #spd { font-size: 48px; }
+  #info { font-size: 8px; }
+  #desktop-help { display: none; }
+  #touch-controls { position: fixed; z-index: 6; left: 0; right: 0; bottom: 15px; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 14px; pointer-events: none; }
+  .touch-group { display: flex; align-items: flex-end; gap: 8px; pointer-events: auto; }
+  .touch-group button { width: 52px; height: 52px; border: 1px solid rgba(237,189,98,.48); border-radius: 50%; background: rgba(7,25,26,.78); color: #f6e6c3; backdrop-filter: blur(8px); touch-action: none; font: 700 12px ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace; box-shadow: 0 5px 14px #0006; }
+  .touch-group button.pressed { background: rgba(207,151,68,.85); color: #12221d; transform: scale(.96); }
+  .drive-group { gap: 5px; }
+  .drive-group .touch-gas { width: 60px; height: 60px; background: rgba(34,112,83,.82); }
+  .drive-group .touch-brake { width: 48px; height: 48px; font-size: 9px; }
+  .drive-group .touch-reverse { width: 48px; height: 48px; font-size: 8px; }
+  #top-actions { display: flex; top: 12px; left: 50%; bottom: auto; gap: 1px; }
+  .icon-btn { width: 41px; height: 38px; }
+  .icon-btn span { font-size: 16px; }
+  .icon-btn small { font-size: 7px; }
+  .pause-action { display: flex; }
+}
+@media (max-width: 540px) {
+  .overlay { padding: 28px 23px; align-items: center; background: linear-gradient(90deg, rgba(4,17,18,.96), rgba(4,19,20,.8)); }
+  .eyebrow { font-size: 8px; letter-spacing: .16em; margin-bottom: 17px; }
+  h1 { font-size: clamp(47px, 13vw, 66px); }
+  .start-copy { font-size: 12px; margin: 18px 0; }
+  .feature-row { gap: 16px; margin-bottom: 20px; }
+  .feature-row span { font-size: 9px; }
+  .primary-btn { min-height: 50px; }
+  .start-hint { max-width: 300px; font-size: 9px; line-height: 1.5; }
+  .start-keys { gap: 8px; font-size: 8px; }
+  .overlay-foot { font-size: 7px; bottom: 14px; }
+  #map-wrap { top: 58px; right: 10px; width: 122px; padding: 6px; }
+  #map { width: 108px; height: 108px; }
+  .map-heading { font-size: 7px; padding-bottom: 5px; }
+  .map-legend { font-size: 6px; }
+  #place { top: 13px; max-width: 190px; }
+  #place small { font-size: 7px; }
+  #place strong { font-size: 11px; }
+  #top-actions { left: auto; right: 10px; top: 10px; transform: none; }
+  .icon-btn { width: 34px; height: 35px; }
+  .icon-btn small { display: none; }
+  #hud { bottom: 88px; }
+  .speed-card { width: 132px; padding: 8px 10px; }
+  #spd { font-size: 42px; }
+  .speed-top, .speed-bottom { font-size: 7px; }
+  #info { font-size: 7px; }
+  #status-strip { left: 10px; right: 10px; bottom: 76px; transform: none; justify-content: center; }
+  #status-strip span { flex: 1; text-align: center; padding: 7px 3px; font-size: 7px; }
+  .touch-group button { width: 45px; height: 45px; }
+  .drive-group .touch-gas { width: 54px; height: 54px; }
+}

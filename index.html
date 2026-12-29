@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071b1d">
+  <meta name="description" content="Jelajahi jalanan, landmark, dan suasana Kota Pekanbaru dalam game berkendara Motoran Pekanbaru.">
+  <title>Motoran Pekanbaru — City Ride Simulator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="place" aria-live="polite">
+    <span class="place-mark"></span>
+    <div><small>ANDA SEDANG MENJELAJAHI</small><strong id="place-name">Kota Pekanbaru</strong></div>
+  </div>
+
+  <div id="top-actions">
+    <button class="icon-btn" id="cam-btn" title="Ganti kamera (C)"><span>◉</span><small>KAMERA</small></button>
+    <button class="icon-btn" id="time-btn" title="Ganti waktu (T)"><span>◷</span><small>WAKTU</small></button>
+    <button class="icon-btn" id="weather-btn" title="Ganti cuaca (R)"><span>☂</span><small>CUACA</small></button>
+    <button class="icon-btn" id="horn-btn" title="Klakson (H)"><span>⌁</span><small>KLAKSON</small></button>
+    <button class="icon-btn pause-action" id="pause-btn" title="Jeda (Esc)"><span>Ⅱ</span><small>JEDA</small></button>
+  </div>
+
+  <div id="map-wrap">
+    <div class="map-heading"><span>PETA KOTA</span><span class="map-live">● LIVE</span></div>
+    <canvas id="map" width="220" height="220" aria-label="Peta sekitar kendaraan"></canvas>
+    <div class="map-legend"><span><i class="legend-player"></i> Anda</span><span><i class="legend-landmark"></i> Landmark</span></div>
+  </div>
+
+  <div id="hud">
+    <div class="speed-card">
+      <div class="speed-top"><span>KECEPATAN</span><span class="speed-unit">KM/J</span></div>
+      <div class="speed-line"><strong id="spd">00</strong><span class="speed-max">/ 120</span></div>
+      <div class="rpm-track"><i id="rpm-fill"></i></div>
+      <div class="speed-bottom"><span id="speed-note">JALAN SANTAI</span><span class="engine-dot"></span></div>
+    </div>
+    <div id="info">60 FPS • cuaca cerah • grafis tinggi</div>
+  </div>
+
+  <div id="status-strip">
+    <span><i class="status-dot"></i><b id="time-label">Sore</b></span>
+    <span id="weather-label">Cerah</span>
+    <span id="view-label">Kejar</span>
+    <span id="quality-label">Tinggi</span>
+  </div>
+
+  <div id="desktop-help">
+    <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Berkendara</span>
+    <span><kbd>SPACE</kbd> Rem</span>
+    <span><kbd>C</kbd> Kamera</span>
+    <span><kbd>Q</kbd> Grafis</span>
+  </div>
+
+  <div id="touch-controls" aria-label="Kontrol layar sentuh">
+    <div class="touch-group steer-group">
+      <button data-key="ArrowLeft" aria-label="Belok kiri">◀</button>
+      <button data-key="ArrowRight" aria-label="Belok kanan">▶</button>
+    </div>
+    <div class="touch-group drive-group">
+      <button class="touch-brake" data-key="Space">REM</button>
+      <button class="touch-gas" data-key="ArrowUp">GAS</button>
+      <button class="touch-reverse" data-key="ArrowDown">MUNDUR</button>
+    </div>
+  </div>
+
+  <section id="start" class="overlay">
+    <div class="start-card">
+      <div class="eyebrow"><span class="eyebrow-line"></span> INDONESIAN CITY RIDE EXPERIENCE</div>
+      <h1>MOTORAN<br><em>PEKANBARU</em></h1>
+      <p class="start-copy">Jelajahi sudut kota, lewati landmark ikonik, dan nikmati perjalanan bebas di jalanan Pekanbaru.</p>
+      <div class="feature-row">
+        <div><b>01</b><span>Kota terbuka</span></div>
+        <div><b>02</b><span>Cuaca dinamis</span></div>
+        <div><b>03</b><span>Suasana hidup</span></div>
+      </div>
+      <button id="go" class="primary-btn"><span>MULAI JALAN-JALAN</span><b>→</b></button>
+      <div class="start-hint">Gunakan keyboard atau kontrol sentuh untuk mulai berkendara</div>
+      <div class="start-keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> GAS & ARAH</span><span><kbd>SPACE</kbd> REM</span><span><kbd>H</kbd> KLAKSON</span></div>
+    </div>
+    <div class="overlay-foot"><span>MOTORAN PEKANBARU</span><span>FREE RIDE SIMULATOR</span></div>
+  </section>
+
+  <section id="pause" class="overlay hidden">
+    <div class="pause-card">
+      <div class="eyebrow"><span class="eyebrow-line"></span> PERJALANAN DIJEDA</div>
+      <h2>ISTIRAHAT<br><em>SEJENAK.</em></h2>
+      <p>Lanjutkan perjalanan Anda menjelajahi Kota Pekanbaru.</p>
+      <button id="resume" class="primary-btn"><span>LANJUTKAN PERJALANAN</span><b>→</b></button>
+      <button id="restart-hint" class="secondary-btn">KEMBALI KE TITIK AWAL</button>
+    </div>
+  </section>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
