@@ -28,10 +28,11 @@ vec3 bl=vec3(0);for(int l=2;l<7;l++)bl+=max(textureLod(tC,u,float(l)).rgb-.9,0.)
 c*=1.-.3*dot(u-.5,u-.5);c=clamp((c*(2.51*c+.03))/(c*(2.43*c+.59)+.14),0.,1.);
 gl_FragColor=vec4(pow(c,vec3(1./2.2))+(j-.5)/255.,1.);}`});
 const pScene=new THREE.Scene(),pCam=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);pCam.position.z=1;pScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
-export let quality=1;
+export let quality=2; // AAA preset: native/high-DPI render target and full post-processing.
 export function cycleQuality(){quality=(quality+1)%3;resize()}
-function resize(){const r=[.75,1,Math.min(devicePixelRatio,2)][quality];
- rt.dispose();rt.samples=[0,2,4][quality];sun.castShadow=quality>0;sun.shadow.mapSize.setScalar(quality>1?4096:2048);sun.shadow.map?.dispose();sun.shadow.map=null;renderer.setPixelRatio(r);renderer.setSize(innerWidth,innerHeight);
+function resize(){const r=[.75,1,Math.min(devicePixelRatio || 1,2)][quality];
+ rt.dispose();rt.samples=[0,2,4][quality];sun.castShadow=quality>0;sun.shadow.mapSize.setScalar(quality>1?4096:2048);
+ sun.shadow.camera.updateProjectionMatrix();sun.shadow.map?.dispose();sun.shadow.map=null;renderer.setPixelRatio(r);renderer.setSize(innerWidth,innerHeight);
  rt.setSize(innerWidth*r|0,innerHeight*r|0);P.res.value.set(rt.width,rt.height);P.q.value=quality?1:0;rain.geometry.setDrawRange(0,quality?6000:1500);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 

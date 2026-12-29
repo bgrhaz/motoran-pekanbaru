@@ -10,9 +10,12 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = true;
+renderer.info.autoReset = true;
 renderer.useLegacyLights = false;
 renderer.physicallyCorrectLights = true;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.12;
+renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 renderer.setClearColor(0x8aafc2, 1);
@@ -42,7 +45,7 @@ const noise = (base, n) => (g, s) => {
   }
 };
 
-const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, ...o });
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .7, metalness: 0, envMapIntensity: 1.15, ...o });
 function mesh(geo, mat, x, y, z, p = scene) {
   const m = new THREE.Mesh(geo, mat);
   m.position.set(x, y, z);

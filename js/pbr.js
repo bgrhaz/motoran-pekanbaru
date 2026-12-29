@@ -1,74 +1,92 @@
 import * as THREE from 'three';
 
-// Procedural, tileable PBR surface maps. Generated locally so the game has no runtime CDN dependency.
-function canvasTexture(size, repeatX, repeatY, paint, colorSpace = null) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  paint(canvas.getContext('2d'), size);
-  const texture = new THREE.CanvasTexture(canvas);
+// Deterministic, tileable PBR maps generated locally. No runtime CDN or external assets.
+// Height-derived tangent-space normals provide actual directional surface detail.
+const SIZE = 384;
+const MATERIALS = {
+  asphalt:  { base: [48, 51, 53], rough: 232, height: 0.72, grain: 0.95, metal: 0.00 },
+  concrete: { base: [151, 148, 137], rough: 224, height: 0.48, grain: 0.70, metal: 0.00 },
+  plaster:  { base: [190, 184, 169], rough: 211, height: 0.25, grain: 0.40, metal: 0.00 },
+  roof:     { base: [91, 96, 94], rough: 218, height: 0.56, grain: 0.65, metal: 0.00 },
+  rubber:   { base: [35, 38, 39], rough: 245, height: 0.30, grain: 0.55, metal: 0.00 },
+  metal:    { base: [125, 132, 133], rough: 104, height: 0.12, grain: 0.18, metal: 0.82 },
+  wood:     { base: [112, 76, 48], rough: 220, height: 0.36, grain: 0.62, metal: 0.00 }
+};
+
+function periodicNoise(x, y, seed = 1, period = SIZE) {
+  x = ((x % period) + period) % period;
+  y = ((y % period) + period) % period;
+  const a = Math.sin((x + seed * 13.1) * 12.9898 + (y + seed * 7.7) * 78.233) * 43758.5453;
+  return a - Math.floor(a);
+}
+function smoothNoise(x, y, scale, seed) {
+  const period = SIZE / scale;
+  const fx = x / scale, fy = y / scale;
+  const ix = Math.floor(fx), iy = Math.floor(fy);
+  const ux = (fx - ix) ** 2 * (3 - 2 * (fx - ix));
+  const uy = (fy - iy) ** 2 * (3 - 2 * (fy - iy));
+  const n00 = periodicNoise(ix, iy, seed, period), n10 = periodicNoise(ix + 1, iy, seed, period);
+  const n01 = periodicNoise(ix, iy + 1, seed, period), n11 = periodicNoise(ix + 1, iy + 1, seed, period);
+  return (n00 * (1 - ux) + n10 * ux) * (1 - uy) + (n01 * (1 - ux) + n11 * ux) * uy;
+}
+function makeTexture(data, repeatX, repeatY, colorSpace = null) {
+  const texture = new THREE.DataTexture(data, SIZE, SIZE, THREE.RGBAFormat);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(repeatX, repeatY);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearMipmapLinearFilter;
+  texture.generateMipmaps = true;
   texture.anisotropy = 8;
   if (colorSpace) texture.colorSpace = colorSpace;
+  texture.needsUpdate = true;
   return texture;
 }
-
-function hash(x, y, seed = 1) {
-  const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
-  return n - Math.floor(n);
-}
-
-function makeSurface(kind, repeatX = 1, repeatY = 1, size = 512) {
-  const palette = {
-    asphalt: [48, 51, 53], concrete: [154, 151, 140], plaster: [190, 184, 169], roof: [91, 96, 94],
-    rubber: [42, 44, 44], metal: [125, 132, 133], wood: [112, 76, 48]
-  }[kind] || [150, 150, 150];
-  const albedo = canvasTexture(size, repeatX, repeatY, (ctx, s) => {
-    ctx.fillStyle = `rgb(${palette.join(',')})`;
-    ctx.fillRect(0, 0, s, s);
-    for (let y = 0; y < s; y += 2) for (let x = 0; x < s; x += 2) {
-      const n = hash(x, y, kind.length);
-      const amount = kind === 'asphalt' ? (n - .5) * 35 : (n - .5) * 19;
-      const r = Math.max(0, Math.min(255, palette[0] + amount));
-      const g = Math.max(0, Math.min(255, palette[1] + amount));
-      const b = Math.max(0, Math.min(255, palette[2] + amount));
-      ctx.fillStyle = `rgba(${r|0},${g|0},${b|0},${kind === 'asphalt' ? .48 : .32})`;
-      ctx.fillRect(x, y, 2, 2);
-    }
-    if (kind === 'concrete' || kind === 'plaster') {
-      ctx.strokeStyle = 'rgba(55,55,50,.12)'; ctx.lineWidth = 1;
-      for (let y = 18; y < s; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(s, y + 2); ctx.stroke(); }
-    }
-    if (kind === 'roof') {
-      ctx.strokeStyle = 'rgba(20,25,25,.25)'; ctx.lineWidth = 3;
-      for (let x = 0; x < s; x += 48) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, s); ctx.stroke(); }
-    }
-  }, THREE.SRGBColorSpace);
-  const roughness = canvasTexture(size, repeatX, repeatY, (ctx, s) => {
-    const base = kind === 'metal' ? 105 : kind === 'asphalt' || kind === 'concrete' ? 225 : 190;
-    ctx.fillStyle = `rgb(${base},${base},${base})`; ctx.fillRect(0, 0, s, s);
-    for (let y = 0; y < s; y += 4) for (let x = 0; x < s; x += 4) {
-      const v = Math.max(35, Math.min(255, base + (hash(x, y, 9) - .5) * 85));
-      ctx.fillStyle = `rgb(${v|0},${v|0},${v|0})`; ctx.fillRect(x, y, 4, 4);
-    }
-  });
-  const normal = canvasTexture(size, repeatX, repeatY, (ctx, s) => {
-    ctx.fillStyle = 'rgb(128,128,255)'; ctx.fillRect(0, 0, s, s);
-    for (let y = 0; y < s; y += 2) for (let x = 0; x < s; x += 2) {
-      const nx = 128 + (hash(x, y, 3) - .5) * (kind === 'asphalt' ? 42 : 20);
-      const ny = 128 + (hash(y, x, 7) - .5) * (kind === 'asphalt' ? 42 : 20);
-      ctx.fillStyle = `rgb(${nx|0},${ny|0},250)`; ctx.fillRect(x, y, 2, 2);
-    }
-  });
-  return { map: albedo, roughnessMap: roughness, normalMap: normal };
+function build(kind, repeatX, repeatY) {
+  const cfg = MATERIALS[kind], count = SIZE * SIZE * 4;
+  const color = new Uint8Array(count), rough = new Uint8Array(count), normal = new Uint8Array(count);
+  const height = new Float32Array(SIZE * SIZE);
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    const i = y * SIZE + x;
+    const broad = smoothNoise(x, y, 48, kind.length + 3);
+    const medium = smoothNoise(x, y, 16, kind.length + 11);
+    const fine = periodicNoise(x, y, kind.length + 19);
+    let grain = (broad - .5) * .34 + (medium - .5) * .42 + (fine - .5) * cfg.grain;
+    if (kind === 'wood') grain += Math.sin(y * .17 + Math.sin(x * .035) * 2) * .10;
+    if (kind === 'roof') grain += (x % 42 < 2 ? -.18 : 0);
+    if (kind === 'asphalt') grain += (periodicNoise(x * 2, y * 2, 37) - .5) * .22;
+    height[i] = .5 + grain * cfg.height;
+    const variation = grain * (kind === 'asphalt' ? 37 : 25);
+    const p = i * 4;
+    for (let c = 0; c < 3; c++) color[p + c] = Math.max(0, Math.min(255, cfg.base[c] + variation));
+    color[p + 3] = 255;
+    const r = cfg.rough + (broad - .5) * 24 + (fine - .5) * 18;
+    rough[p] = rough[p + 1] = rough[p + 2] = Math.max(35, Math.min(255, r)); rough[p + 3] = 255;
+  }
+  // Central differences on a wrapped height field -> tangent-space normal map.
+  for (let y = 0; y < SIZE; y++) for (let x = 0; x < SIZE; x++) {
+    const at = (xx, yy) => height[((yy + SIZE) % SIZE) * SIZE + ((xx + SIZE) % SIZE)];
+    const dx = (at(x + 1, y) - at(x - 1, y)) * cfg.height * 2.2;
+    const dy = (at(x, y + 1) - at(x, y - 1)) * cfg.height * 2.2;
+    const nx = -dx, ny = -dy, nz = 1;
+    const len = Math.hypot(nx, ny, nz), p = (y * SIZE + x) * 4;
+    normal[p] = Math.round((nx / len * .5 + .5) * 255);
+    normal[p + 1] = Math.round((ny / len * .5 + .5) * 255);
+    normal[p + 2] = Math.round((nz / len * .5 + .5) * 255);
+    normal[p + 3] = 255;
+  }
+  return {
+    map: makeTexture(color, repeatX, repeatY, THREE.SRGBColorSpace),
+    roughnessMap: makeTexture(rough, repeatX, repeatY),
+    normalMap: makeTexture(normal, repeatX, repeatY)
+  };
 }
 
 export const PBR = {
-  asphalt: makeSurface('asphalt', 2, 110),
-  concrete: makeSurface('concrete', 18, 18),
-  plaster: makeSurface('plaster', 2, 2),
-  roof: makeSurface('roof', 2, 2),
-  rubber: makeSurface('rubber', 1, 2),
-  metal: makeSurface('metal', 1, 1),
-  wood: makeSurface('wood', 2, 1)
+  asphalt: build('asphalt', 2, 110),
+  concrete: build('concrete', 18, 18),
+  plaster: build('plaster', 2, 2),
+  roof: build('roof', 2, 2),
+  rubber: build('rubber', 1, 2),
+  metal: build('metal', 1, 1),
+  wood: build('wood', 2, 1)
 };
