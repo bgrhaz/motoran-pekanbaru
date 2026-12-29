@@ -32,6 +32,7 @@ function setTime(i) {
   env?.dispose();
   env = pmrem.fromScene(envScene, 0, .1, 2000);
   scene.environment = env.texture;
+  scene.environmentIntensity = 1.18;
 }
 setTime(0);
 

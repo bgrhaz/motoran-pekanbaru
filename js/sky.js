@@ -11,7 +11,9 @@ float k=n(q)*.55+n(q*2.3)*.3+n(q*5.1)*.15;c=mix(c,hor*1.25+.05,smoothstep(.5,.8,
 float a=max(dot(d,s),0.);c+=vec3(1.,.75,.4)*(pow(a,1500.)*20.+pow(a,12.)*.35);gl_FragColor=vec4(c,1.);}`});
 const sky=new THREE.Mesh(new THREE.SphereGeometry(1000,32,16),skyMat);sky.renderOrder=-1;scene.add(sky);
 const sun=new THREE.DirectionalLight(),hemi=new THREE.HemisphereLight(0xbcd8ff,0x6b5038);scene.add(sun,sun.target,hemi);
-sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,far:500});sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
+sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+sun.shadow.camera.near = 1;
+sun.shadow.radius = 4;Object.assign(sun.shadow.camera,{left:-90,right:90,top:90,bottom:-90,far:500});sun.shadow.bias=-.0004;sun.shadow.normalBias=.04;
 const lampu=new THREE.SpotLight(0xfff0cc,0,60,.55,.6,1);scene.add(lampu,lampu.target);
 const rp=new Float32Array(18000);for(let i=0;i<18000;i+=6){const x=R(30,-30),y=R(20),z=R(30,-30);rp.set([x,y,z,x,y+.5,z],i)}
 const rain=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(rp,3)),new THREE.LineBasicMaterial({color:0xaac4dd,transparent:true,opacity:.35,depthWrite:false}));scene.add(rain);

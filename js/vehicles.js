@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PBR } from './pbr.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { $, R, pick, V, renderer, scene, cam, d, tex, noise, M, mesh, box, cyl, instanced, put } from './core.js';
 
@@ -25,10 +26,10 @@ function bake(group) {
   return group;
 }
 
-const tyre = M(0x17191a, { roughness: .96 });
-const rubber = M(0x292d2f, { roughness: .9 });
-const chrome = M(0xb7c0c1, { metalness: .88, roughness: .24 });
-const darkMetal = M(0x343b3d, { metalness: .65, roughness: .42 });
+const tyre = M(0x17191a, { ...PBR.rubber, roughness: .98, normalScale: new THREE.Vector2(.22, .22) });
+const rubber = M(0x292d2f, { ...PBR.rubber, roughness: .94 });
+const chrome = M(0xb7c0c1, { ...PBR.metal, metalness: .9, roughness: .2 });
+const darkMetal = M(0x343b3d, { ...PBR.metal, metalness: .68, roughness: .38 });
 const glass = M(0x203c4b, { metalness: .5, roughness: .12 });
 const headlight = M(0xfff7d9, { emissive: 0xffe4a0, emissiveIntensity: 1.6, roughness: .18 });
 const tailLight = M(0x8d1512, { emissive: 0xff160c, emissiveIntensity: 1.25, roughness: .26 });

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { PBR } from './pbr.js';
 import { $, R, pick, V, renderer, scene, cam, d, tex, noise, M, mesh, box, cyl, instanced, put } from './core.js';
 
 // Jalan, trotoar, dan material kota tropis.
@@ -22,16 +23,16 @@ const asphaltRelief = tex(512, (g, s) => {
     g.fillRect(Math.random() * s, Math.random() * s, r, r);
   }
 }, 2, 110);
-const asphalt = M(0xffffff, { map: asphaltColor, bumpMap: asphaltRelief, bumpScale: .035, roughness: .94 });
+const asphalt = M(0xffffff, { ...PBR.asphalt, bumpMap: asphaltRelief, bumpScale: .022, roughness: .92, normalScale: new THREE.Vector2(.48, .48) });
 const walk = M(0xffffff, { map: tex(512, (g, s) => {
   noise('#a8a398', 4200)(g, s);
   g.strokeStyle = '#7f7b70'; g.lineWidth = 2;
   for (let i = 0; i <= s; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, s); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(s, i); g.stroke(); }
-}, 18, 18), roughness: .95 });
-const curbMat = M(0x8d8c84, { roughness: .9 });
+}, 18, 18), ...PBR.concrete, roughness: .94, normalScale: new THREE.Vector2(.28, .28) });
+const curbMat = M(0xffffff, { ...PBR.concrete, roughness: .92, normalScale: new THREE.Vector2(.22, .22) });
 const paint = M(0xf0e9ce, { roughness: .8 });
 const yellow = M(0xf1bd42, { roughness: .7 });
-const grass = M(0x567446, { map: tex(256, noise('#668050', 5000), 14, 14), roughness: 1 });
+const grass = M(0x567446, { map: tex(256, noise('#668050', 5000), 14, 14), roughness: 1, bumpMap: PBR.concrete.normalMap, bumpScale: .12 });
 
 box(960, 1, 960, grass, 0, -.68, 0);
 for (let i = -5; i <= 5; i++) {
@@ -84,14 +85,14 @@ makeBatch(marks, yellow);
 // Detail batches for the hundreds of buildings.
 const wallItems = [], roofItems = [], frameItems = [], glassItems = [], ledgeItems = [],
   accentItems = [], canopyItems = [], roofPropItems = [], columnItems = [], balconyItems = [];
-const windowFrame = M(0xd4d0c5, { roughness: .72 });
+const windowFrame = M(0xffffff, { ...PBR.plaster, roughness: .78, normalScale: new THREE.Vector2(.2, .2) });
 const glass = M(0xffffff, { color: 0xffffff, emissive: 0x28414a, emissiveIntensity: 0, roughness: .2, metalness: .35, vertexColors: true });
 const walls = [glass];
-const trim = M(0xffffff, { roughness: .83, vertexColors: true });
-const roofMat = M(0xffffff, { roughness: .88, vertexColors: true });
+const trim = M(0xffffff, { ...PBR.plaster, roughness: .88, vertexColors: true, normalScale: new THREE.Vector2(.18, .18) });
+const roofMat = M(0xffffff, { ...PBR.roof, roughness: .9, vertexColors: true, normalScale: new THREE.Vector2(.3, .3) });
 const canopyMat = M(0xffffff, { roughness: .64, metalness: .08, vertexColors: true });
-const roofPropMat = M(0x7d8585, { roughness: .82 });
-const columnMat = M(0xd8d1c3, { roughness: .88 });
+const roofPropMat = M(0xffffff, { ...PBR.concrete, roughness: .86 });
+const columnMat = M(0xffffff, { ...PBR.plaster, roughness: .9 });
 const balconyMat = M(0xffffff, { roughness: .65, metalness: .25, vertexColors: true });
 function addItem(list, x, y, z, sx, sy, sz, color = null, rot = 0) { list.push({ x, y, z, sx, sy, sz, color, rot }); }
 
@@ -317,9 +318,9 @@ for (const side of [-1, 1]) {
 sign('JEMBATAN SIAK', 0, 42, -430, 18);
 
 // Tropical street trees: textured trunks and a radial crown of drooping fronds.
-const trunkMat = M(0x76513a, { roughness: 1 });
+const trunkMat = M(0x76513a, { ...PBR.wood, roughness: 1 });
 const leafMat = M(0x2d7b40, { roughness: .92, side: THREE.DoubleSide });
-const lampMetal = M(0x3f4b4b, { metalness: .65, roughness: .38 });
+const lampMetal = M(0x3f4b4b, { ...PBR.metal, metalness: .72, roughness: .34 });
 const bulb = M(0x34383a, { emissive: 0xffd28a, emissiveIntensity: 0 });
 const treeSpots = [];
 for (let i = -5; i <= 5; i++) for (let s = -388; s < 400; s += 24) {
@@ -380,7 +381,7 @@ treeSpots.forEach(([x, z], i) => {
 });
 
 // Benches and planted pockets keep wide sidewalks from feeling empty.
-const benchWood = M(0x8a5837, { roughness: .82 });
+const benchWood = M(0x8a5837, { ...PBR.wood, roughness: .86 });
 const benchLeg = M(0x41494a, { metalness: .45, roughness: .55 });
 for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
   if (Math.random() > .55) continue;
