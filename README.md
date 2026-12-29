@@ -61,6 +61,7 @@ npm run preview
 | R | Aktifkan / nonaktifkan hujan |
 | M | Musik |
 | Q | Ganti kualitas grafis |
+| E | Isi bensin saat berhenti di dekat SPBU |
 | Esc | Jeda / lanjutkan |
 
 Kontrol layar sentuh tersedia pada perangkat dengan layar kecil.
@@ -85,3 +86,17 @@ Repository yang digunakan: `bgrhaz/motoran-pekanbaru`. Konfigurasi Vite sudah me
 6. Setelah status workflow hijau, game tersedia di `https://bgrhaz.github.io/motoran-pekanbaru/`.
 
 Workflow menginstal paket, menjalankan `npm run build`, lalu menerbitkan folder `dist`. Setiap push ke `main` akan memicu deployment baru.
+
+
+## Gameplay tambahan
+
+Mode permainan kini memiliki dua pilihan: **Mode Misi** dan **Jelajah Bebas**. Mode misi berisi empat pengantaran menuju area Tugu Zapin, Masjid Agung An-Nur, Perpustakaan Soeman H.S., dan Jembatan Siak. Ikuti penanda emas pada minimap dan perlambat kendaraan ketika tiba di tujuan untuk menerima hadiah.
+
+- Hadiah misi menambah saldo uang pemain.
+- Bensin berkurang sesuai jarak berkendara dan gas yang digunakan.
+- Tiga SPBU tersedia di area kota; berhenti di dekat pompa dan tekan **E** atau tombol isi bensin.
+- Menabrak kendaraan lalu lintas akan dikenai biaya perbaikan.
+- Saldo, bensin, progres misi, dan odometer disimpan di browser menggunakan `localStorage`.
+- Data progres tersimpan pada browser/perangkat yang sama; tidak tersinkron antarperangkat atau antarbrowser.
+
+Untuk memulai, pilih **Mulai Mode Misi** atau **Jelajah Bebas** pada layar awal.

@@ -25,7 +25,7 @@
   <div id="map-wrap">
     <div class="map-heading"><span>PETA KOTA</span><span class="map-live">● LIVE</span></div>
     <canvas id="map" width="220" height="220" aria-label="Peta sekitar kendaraan"></canvas>
-    <div class="map-legend"><span><i class="legend-player"></i> Anda</span><span><i class="legend-landmark"></i> Landmark</span></div>
+    <div class="map-legend"><span><i class="legend-player"></i> Anda</span><span><i class="legend-target"></i> Misi</span><span><i class="legend-station"></i> SPBU</span></div>
   </div>
 
   <div id="hud">
@@ -37,6 +37,24 @@
     </div>
     <div id="info">60 FPS • cuaca cerah • grafis tinggi</div>
   </div>
+
+  <section id="career-panel" class="hidden" aria-live="polite">
+    <div class="career-head"><span>MODE PERJALANAN</span><strong id="career-mode">MODE MISI</strong></div>
+    <div class="wallet-row"><span class="wallet-icon">Rp</span><div><small>UANG KAMU</small><strong id="cash-value">Rp35.000</strong></div></div>
+    <div class="fuel-block">
+      <div class="fuel-label"><span>BAHAN BAKAR</span><strong id="fuel-value">82%</strong></div>
+      <div class="fuel-track"><i id="fuel-fill" style="width:82%"></i></div>
+    </div>
+    <div class="mission-block">
+      <div class="mission-kicker"><span class="mission-dot"></span> <span id="mission-kicker-label">MISI AKTIF</span></div>
+      <strong id="mission-name">Bundaran Tugu Zapin</strong>
+      <p id="mission-description">Antarkan paket kuliner ke pusat Kota Pekanbaru.</p>
+      <div class="mission-meta"><span>JARAK <b id="mission-distance">Menghitung…</b></span><span>HADIAH <b id="mission-reward">Rp7.500</b></span></div>
+    </div>
+    <div class="career-foot"><span>ODOMETER</span><strong id="odometer-value">0.0 km</strong></div>
+    <button id="refuel-btn" class="refuel-btn hidden">ISI BENSIN · E</button>
+  </section>
+  <div id="game-toast" role="status" aria-live="polite"></div>
 
   <div id="status-strip">
     <span><i class="status-dot"></i><b id="time-label">Sore</b></span>
@@ -50,6 +68,7 @@
     <span><kbd>SPACE</kbd> Rem</span>
     <span><kbd>C</kbd> Kamera</span>
     <span><kbd>Q</kbd> Grafis</span>
+    <span><kbd>E</kbd> Isi bensin</span>
   </div>
 
   <div id="touch-controls" aria-label="Kontrol layar sentuh">
@@ -68,15 +87,16 @@
     <div class="start-card">
       <div class="eyebrow"><span class="eyebrow-line"></span> INDONESIAN CITY RIDE EXPERIENCE</div>
       <h1>MOTORAN<br><em>PEKANBARU</em></h1>
-      <p class="start-copy">Jelajahi sudut kota, lewati landmark ikonik, dan nikmati perjalanan bebas di jalanan Pekanbaru.</p>
+      <p class="start-copy">Ambil misi pengantaran, kumpulkan hadiah, kelola bensin, dan jelajahi jalanan Kota Pekanbaru.</p>
       <div class="feature-row">
         <div><b>01</b><span>Kota terbuka</span></div>
         <div><b>02</b><span>Cuaca dinamis</span></div>
-        <div><b>03</b><span>Suasana hidup</span></div>
+        <div><b>03</b><span>Misi & hadiah</span></div>
       </div>
-      <button id="go" class="primary-btn"><span>MULAI JALAN-JALAN</span><b>→</b></button>
-      <div class="start-hint">Gunakan keyboard atau kontrol sentuh untuk mulai berkendara</div>
-      <div class="start-keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> GAS & ARAH</span><span><kbd>SPACE</kbd> REM</span><span><kbd>H</kbd> KLAKSON</span></div>
+      <button id="go" class="primary-btn"><span>MULAI MODE MISI</span><b>→</b></button>
+      <button id="free-ride" class="secondary-btn start-free-btn">JELAJAH BEBAS TANPA MISI</button>
+      <div class="start-hint">Selesaikan pengantaran, kumpulkan uang, dan isi bensin di SPBU.</div>
+      <div class="start-keys"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> GAS & ARAH</span><span><kbd>SPACE</kbd> REM</span><span><kbd>H</kbd> KLAKSON</span><span><kbd>E</kbd> ISI BENSIN</span></div>
     </div>
     <div class="overlay-foot"><span>MOTORAN PEKANBARU</span><span>FREE RIDE SIMULATOR</span></div>
   </section>

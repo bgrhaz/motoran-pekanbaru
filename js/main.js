@@ -6,6 +6,7 @@ import { updatePeople } from './people.js';
 import { sunDir, U, skyMat, sky, sun, hemi, lampu, rain } from './sky.js';
 import { rt, P, pScene, pCam, quality, cycleQuality } from './post.js';
 import { horn, toggleMusic, engine } from './audio.js';
+import { createGameplay } from './gameplay.js';
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envScene = new THREE.Scene();
@@ -37,6 +38,7 @@ setTime(0);
 const key = Object.create(null);
 let paused = true;
 let started = false;
+let gameplay = null;
 function pauseGame(value = !paused) {
   if (!started) return;
   paused = value;
@@ -47,11 +49,14 @@ function pauseGame(value = !paused) {
     engine(0, 0, wet);
   }
 }
-$('go').addEventListener('click', () => {
+function beginRide(mode = 'career') {
   started = true;
   paused = false;
   $('start').classList.add('hidden');
-});
+  gameplay?.start(mode);
+}
+$('go').addEventListener('click', () => beginRide('career'));
+$('free-ride').addEventListener('click', () => beginRide('free'));
 $('resume').addEventListener('click', () => pauseGame(false));
 $('pause-btn').addEventListener('click', () => pauseGame());
 $('cam-btn').addEventListener('click', () => { view = (view + 1) % 3; });
@@ -73,6 +78,7 @@ onkeydown = e => {
   if (e.code === 'KeyM') toggleMusic();
   if (e.code === 'KeyQ') cycleQuality();
   if (e.code === 'KeyH') horn();
+  if (e.code === 'KeyE') gameplay?.refuel(v);
   key[e.code] = 1;
 };
 onkeyup = e => { key[e.code] = 0; };
@@ -96,6 +102,7 @@ document.querySelectorAll('[data-key]').forEach(button => {
 // Driving model with progressive acceleration, braking, traction and a restrained lean.
 const pos = V(3.5, 0, -120), camPos = V(3.5, 3, -127), look = V();
 let h = 0, v = 0, lean = 0, last = performance.now(), first = true, fps = 60;
+gameplay = createGameplay();
 const off = a => Math.abs(a - 80 * Math.round(a / 80));
 const bridgeLane = (x, z) => Math.abs(x) < 11.5 && z < -392 && z > -555;
 const blocked = (x, z) => (off(x) > 10.5 && off(z) > 10.5) || Math.hypot(x, z) < 4.1 || Math.abs(x) > 405 || (Math.abs(z) > 405 && !bridgeLane(x, z));
@@ -142,6 +149,17 @@ function drawMap() {
   for (const [x, z] of landmarks.slice(0, 3)) {
     mm.beginPath(); mm.arc(X(x), Z(z), 5, 0, Math.PI * 2); mm.fill();
   }
+  for (const station of gameplay.getStations()) {
+    mm.fillStyle = '#66cda4';
+    mm.fillRect(X(station.x) - 3, Z(station.z) - 3, 6, 6);
+  }
+  const target = gameplay.getTarget();
+  if (target) {
+    mm.strokeStyle = '#ffd16a'; mm.lineWidth = 2; mm.setLineDash([4, 4]);
+    mm.beginPath(); mm.moveTo(0, 0); mm.lineTo(X(target.x), Z(target.z)); mm.stroke(); mm.setLineDash([]);
+    mm.fillStyle = '#ffd16a'; mm.shadowColor = '#ffd16a'; mm.shadowBlur = 10;
+    mm.beginPath(); mm.arc(X(target.x), Z(target.z), 6, 0, Math.PI * 2); mm.fill(); mm.shadowBlur = 0;
+  }
   mm.rotate(-h);
   mm.shadowColor = '#ffb24d'; mm.shadowBlur = 9;
   mm.fillStyle = '#ffd16a'; mm.beginPath(); mm.moveTo(0, -12); mm.lineTo(8, 8); mm.lineTo(0, 5); mm.lineTo(-8, 8); mm.closePath(); mm.fill();
@@ -158,7 +176,8 @@ function loop(now) {
   const gas = paused ? 0 : (key.KeyW || key.ArrowUp ? 1 : 0) - (key.KeyS || key.ArrowDown ? 1 : 0);
   const steer = paused ? 0 : (key.KeyA || key.ArrowLeft ? 1 : 0) - (key.KeyD || key.ArrowRight ? 1 : 0);
   const braking = !paused && !!key.Space;
-  const acceleration = gas < 0 ? 5.5 : 7.8;
+  const fuelPower = gameplay.getPowerFactor();
+  const acceleration = (gas < 0 ? 5.5 : 7.8) * fuelPower;
   v += gas * acceleration * dt;
   v -= v * (braking ? 5.8 : .22) * dt;
   v = THREE.MathUtils.clamp(v, -5.5, 34);
@@ -182,13 +201,18 @@ function loop(now) {
     if (!waiting && !paused) t.s += t.v * t.dir * dt;
     if (t.s > 400) t.s = -400;
     if (t.s < -400) t.s = 400;
-    if (gap < 1.65) v *= .86;
+    if (gap < 1.65) {
+      v *= .86;
+      if (!paused) gameplay.reportCollision();
+    }
     t.m.visible = gap < [100, 175, 420][quality];
     t.m.position.set(x, 0, z);
     t.m.rotation.y = t.axis ? t.dir * Math.PI / 2 : (t.dir > 0 ? 0 : Math.PI);
   }
 
   updatePeople(dt, T, pos, quality);
+  window.__motoranSpeed = v;
+  gameplay.update(dt, pos, v, gas);
   player.position.copy(pos);
   player.rotation.set(0, h, lean);
   player.visible = view !== 1;
@@ -242,7 +266,7 @@ function loop(now) {
   $('quality-label').textContent = ['Hemat', 'Tinggi', 'Ultra'][quality];
   $('rpm-fill').style.transform = `scaleX(${Math.min(1, Math.abs(v) / 34)})`;
   $('speed-note').textContent = v < -.1 ? 'MUNDUR' : braking ? 'PENGEREMAN' : gas > 0 ? 'AKSELERASI' : 'JALAN SANTAI';
-  $('info').textContent = `${fps | 0} FPS  •  ${wet ? 'permukaan basah' : 'cuaca cerah'}  •  ${['hemat', 'tinggi', 'ultra'][quality]}`;
+  $('info').textContent = `${fps | 0} FPS  •  bensin ${Math.ceil(gameplay.getFuel())}%  •  ${wet ? 'permukaan basah' : 'cuaca cerah'}  •  ${['hemat', 'tinggi', 'ultra'][quality]}`;
   drawMap();
   requestAnimationFrame(loop);
 }
