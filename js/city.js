@@ -2,7 +2,27 @@ import * as THREE from 'three';
 import { $, R, pick, V, renderer, scene, cam, d, tex, noise, M, mesh, box, cyl, instanced, put } from './core.js';
 
 // Jalan, trotoar, dan material kota tropis.
-const asphalt = M(0xffffff, { map: tex(512, noise('#34383b', 18000), 2, 110), roughness: .86 });
+const asphaltColor = tex(512, (g, s) => {
+  noise('#34383b', 18000)(g, s);
+  // Fine aggregate and subtle worn patches make the road less uniform.
+  for (let i = 0; i < 950; i++) {
+    const v = Math.random() < .5 ? 'rgba(8,10,11,.16)' : 'rgba(190,190,185,.10)';
+    g.fillStyle = v;
+    g.beginPath();
+    g.arc(Math.random() * s, Math.random() * s, Math.random() * 1.7 + .35, 0, Math.PI * 2);
+    g.fill();
+  }
+}, 2, 110);
+const asphaltRelief = tex(512, (g, s) => {
+  g.fillStyle = '#858585'; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < 15000; i++) {
+    const v = Math.floor(95 + Math.random() * 75);
+    g.fillStyle = `rgb(${v},${v},${v})`;
+    const r = Math.random() * 2 + .3;
+    g.fillRect(Math.random() * s, Math.random() * s, r, r);
+  }
+}, 2, 110);
+const asphalt = M(0xffffff, { map: asphaltColor, bumpMap: asphaltRelief, bumpScale: .035, roughness: .94 });
 const walk = M(0xffffff, { map: tex(512, (g, s) => {
   noise('#a8a398', 4200)(g, s);
   g.strokeStyle = '#7f7b70'; g.lineWidth = 2;
@@ -311,6 +331,13 @@ const leafGeo = new THREE.ConeGeometry(.24, 4.5, 6).rotateZ(Math.PI / 2).transla
 const fronds = instanced(leafGeo, leafMat, treeSpots.length * 7);
 fronds.castShadow = false;
 const canopyCore = instanced(new THREE.SphereGeometry(1.05, 10, 8), M(0x2d713b), treeSpots.length);
+// Layered broadleaf clusters soften the palm-like crowns and add varied silhouettes.
+const canopyGeo = new THREE.SphereGeometry(1, 12, 9);
+const treeCanopyMat = M(0xffffff, { roughness: .96, vertexColors: true });
+const canopyLayers = instanced(canopyGeo, treeCanopyMat, treeSpots.length * 3);
+const shrubGeo = new THREE.SphereGeometry(1, 10, 8);
+const shrubMat = M(0xffffff, { roughness: 1, vertexColors: true });
+const shrubs = instanced(shrubGeo, shrubMat, Math.ceil(treeSpots.length / 4) * 2);
 const poles = instanced(new THREE.CylinderGeometry(.075, .13, 7, 8), lampMetal, treeSpots.length);
 const lampHeads = instanced(new THREE.BoxGeometry(.5, .18, .8), bulb, treeSpots.length);
 const lampArms = instanced(new THREE.BoxGeometry(.1, .1, 1.7), lampMetal, treeSpots.length);
@@ -318,12 +345,38 @@ treeSpots.forEach(([x, z], i) => {
   put(trunks, i, x, 2.55, z);
   put(canopyCore, i, x, 6.1, z, 0, 0);
   for (let k = 0; k < 7; k++) put(fronds, i * 7 + k, x, 6.2, z, k * Math.PI * 2 / 7, .24);
+  const crown = new THREE.Object3D();
+  const crownColors = [0x397d42, 0x438b48, 0x2f713b, 0x568d49];
+  for (let k = 0; k < 3; k++) {
+    crown.position.set(x + (k - 1) * 1.05, 6.15 + (k === 1 ? .35 : 0), z + (k % 2 ? .25 : -.2));
+    crown.rotation.set(0, (i * .71 + k * 1.9) % (Math.PI * 2), 0);
+    crown.scale.set(1.15 + (k % 2) * .22, .72 + (k % 2) * .12, 1.05);
+    crown.updateMatrix();
+    const index = i * 3 + k;
+    canopyLayers.setMatrixAt(index, crown.matrix);
+    canopyLayers.setColorAt(index, new THREE.Color(crownColors[(i + k) % crownColors.length]));
+  }
+  if (i % 4 === 0) {
+    const shrubIndex = Math.floor(i / 4) * 2;
+    for (let k = 0; k < 2; k++) {
+      crown.position.set(x + (k ? 1.7 : -1.7), .72, z + (k ? -.8 : .8));
+      crown.rotation.set(0, i + k, 0);
+      crown.scale.set(1.25, .72, .85);
+      crown.updateMatrix();
+      shrubs.setMatrixAt(shrubIndex + k, crown.matrix);
+      shrubs.setColorAt(shrubIndex + k, new THREE.Color(k ? 0x477c3e : 0x5b8b45));
+    }
+  }
   const across = Math.abs(x % 80) < 15;
   const lx = across ? x + 2.8 : x + 9.5;
   const lz = across ? z + 9.5 : z + 2.8;
   put(poles, i, lx, 3.5, lz);
   put(lampArms, i, lx, 6.5, lz, across ? Math.PI / 2 : 0);
   put(lampHeads, i, lx, 6.8, lz);
+});
+[trunks, fronds, canopyCore, canopyLayers, shrubs, poles, lampHeads, lampArms].forEach(batch => {
+  batch.instanceMatrix.needsUpdate = true;
+  if (batch.instanceColor) batch.instanceColor.needsUpdate = true;
 });
 
 // Benches and planted pockets keep wide sidewalks from feeling empty.
