@@ -15,7 +15,7 @@ function tone(frequency, start, duration, type, volume) {
   oscillator.stop(start + duration);
 }
 
-$('go').addEventListener('click', () => {
+for (const id of ['go', 'free-ride']) $(id).addEventListener('click', () => {
   $('start').classList.add('hidden');
   if (ac) return;
   ac = new AudioContext();

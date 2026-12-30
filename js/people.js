@@ -164,3 +164,5 @@ export function updatePeople(dt, T, playerPos, quality) {
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }
 }
+
+

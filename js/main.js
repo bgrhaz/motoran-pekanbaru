@@ -127,6 +127,7 @@ function drawMap() {
   mm.fillStyle = '#152e32'; mm.fillRect(0, 0, w, hh);
   mm.save();
   mm.translate(w / 2, hh / 2);
+  mm.rotate(h - Math.PI); // heading-up: arah maju selalu ke atas
   const scaleMap = w / 320;
   const X = x => (x - pos.x) * scaleMap;
   const Z = z => (z - pos.z) * scaleMap;
@@ -161,7 +162,7 @@ function drawMap() {
     mm.fillStyle = '#ffd16a'; mm.shadowColor = '#ffd16a'; mm.shadowBlur = 10;
     mm.beginPath(); mm.arc(X(target.x), Z(target.z), 6, 0, Math.PI * 2); mm.fill(); mm.shadowBlur = 0;
   }
-  mm.rotate(-h);
+  mm.rotate(Math.PI - h);
   mm.shadowColor = '#ffb24d'; mm.shadowBlur = 9;
   mm.fillStyle = '#ffd16a'; mm.beginPath(); mm.moveTo(0, -12); mm.lineTo(8, 8); mm.lineTo(0, 5); mm.lineTo(-8, 8); mm.closePath(); mm.fill();
   mm.restore();

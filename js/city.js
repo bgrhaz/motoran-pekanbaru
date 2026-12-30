@@ -23,12 +23,46 @@ const asphaltRelief = tex(512, (g, s) => {
     g.fillRect(Math.random() * s, Math.random() * s, r, r);
   }
 }, 2, 110);
-const asphalt = M(0xffffff, { ...PBR.asphalt, bumpMap: asphaltRelief, bumpScale: .022, roughness: .92, normalScale: new THREE.Vector2(.48, .48) });
-const walk = M(0xffffff, { map: tex(512, (g, s) => {
+// Tekstur detail: retakan, tambalan, jejak ban, noda air, dan kaca.
+const fill = (g, color, x, y, w, h) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+const roadTex = tex(1024, (g, s) => {
+  noise('#3b3e40', 60000)(g, s);
+  for (const u of [.19, .31, .69, .81]) for (let k = 0; k < 4; k++) fill(g, 'rgba(8,8,9,.07)', s * u - 30 + k * 7, 0, 60 - k * 14, s);
+  for (let i = 0; i < 7; i++) fill(g, 'rgba(12,13,15,.3)', R(s), R(s), R(190, 50), R(230, 60));
+  g.strokeStyle = 'rgba(5,5,6,.75)';
+  for (let i = 0; i < 26; i++) {
+    let x = R(s), y = R(s);
+    g.lineWidth = R(2.4, .8); g.beginPath(); g.moveTo(x, y);
+    for (let k = 0; k < 12; k++) g.lineTo(x += R(24, -24), y += R(26, -6));
+    g.stroke();
+  }
+}, 1, 58);
+const wallTex = tex(512, (g, s) => {
+  noise('#d2cec4', 14000)(g, s);
+  for (let i = 0; i < 90; i++) {
+    const x = R(s), len = R(230, 40), grad = g.createLinearGradient(0, 0, 0, len);
+    grad.addColorStop(0, 'rgba(55,48,36,.28)'); grad.addColorStop(1, 'rgba(55,48,36,0)');
+    fill(g, grad, x, 0, R(9, 2), len);
+  }
+  const base = g.createLinearGradient(0, s * .78, 0, s);
+  base.addColorStop(0, 'rgba(60,48,32,0)'); base.addColorStop(1, 'rgba(60,48,32,.5)');
+  fill(g, base, 0, s * .78, s, s * .22);
+});
+const winTex = tex(256, (g, s) => {
+  const sky = g.createLinearGradient(0, 0, s, s);
+  sky.addColorStop(0, '#f2fbff'); sky.addColorStop(.45, '#8fa9b8'); sky.addColorStop(1, '#3a4a55');
+  fill(g, sky, 0, 0, s, s);
+  fill(g, 'rgba(235,225,200,.45)', 0, 0, s * .28, s);
+  for (const x of [0, s / 2 - 5, s - 10]) fill(g, '#252c30', x, 0, 10, s);
+  for (const y of [0, s * .3, s - 10]) fill(g, '#252c30', 0, y, s, 10);
+});
+
+const asphalt = M(0xffffff, { ...PBR.asphalt, map: roadTex, bumpMap: asphaltRelief, bumpScale: .022, roughness: .92, normalScale: new THREE.Vector2(.48, .48) });
+const walk = M(0xffffff, { ...PBR.concrete, map: tex(512, (g, s) => {
   noise('#a8a398', 4200)(g, s);
   g.strokeStyle = '#7f7b70'; g.lineWidth = 2;
   for (let i = 0; i <= s; i += 64) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, s); g.stroke(); g.beginPath(); g.moveTo(0, i); g.lineTo(s, i); g.stroke(); }
-}, 18, 18), ...PBR.concrete, roughness: .94, normalScale: new THREE.Vector2(.28, .28) });
+}, 18, 18), roughness: .94, normalScale: new THREE.Vector2(.28, .28) });
 const curbMat = M(0xffffff, { ...PBR.concrete, roughness: .92, normalScale: new THREE.Vector2(.22, .22) });
 const paint = M(0xf0e9ce, { roughness: .8 });
 const yellow = M(0xf1bd42, { roughness: .7 });
@@ -86,9 +120,9 @@ makeBatch(marks, yellow);
 const wallItems = [], roofItems = [], frameItems = [], glassItems = [], ledgeItems = [],
   accentItems = [], canopyItems = [], roofPropItems = [], columnItems = [], balconyItems = [];
 const windowFrame = M(0xffffff, { ...PBR.plaster, roughness: .78, normalScale: new THREE.Vector2(.2, .2) });
-const glass = M(0xffffff, { color: 0xffffff, emissive: 0x28414a, emissiveIntensity: 0, roughness: .2, metalness: .35, vertexColors: true });
+const glass = M(0xffffff, { color: 0xffffff, emissive: 0x28414a, emissiveIntensity: 0, map: winTex, roughness: .12, metalness: .35, vertexColors: true });
 const walls = [glass];
-const trim = M(0xffffff, { ...PBR.plaster, roughness: .88, vertexColors: true, normalScale: new THREE.Vector2(.18, .18) });
+const trim = M(0xffffff, { ...PBR.plaster, map: wallTex, roughness: .88, vertexColors: true, normalScale: new THREE.Vector2(.18, .18) });
 const roofMat = M(0xffffff, { ...PBR.roof, roughness: .9, vertexColors: true, normalScale: new THREE.Vector2(.3, .3) });
 const canopyMat = M(0xffffff, { roughness: .64, metalness: .08, vertexColors: true });
 const roofPropMat = M(0xffffff, { ...PBR.concrete, roughness: .86 });
@@ -116,8 +150,8 @@ function building(x, z, sx, sz) {
 
   // Facades face the closest streets on both visible sides.
   const faces = [
-    { z: z - Math.sign(sz) * (dep / 2 + .12), rot: 0, span: w, axis: 'z', outward: -Math.sign(sz) },
-    { x: x - Math.sign(sx) * (w / 2 + .12), rot: Math.PI / 2, span: dep, axis: 'x', outward: -Math.sign(sx) }
+    { z: z + Math.sign(sz) * (dep / 2 + .12), rot: 0, span: w, axis: 'z', outward: Math.sign(sz) },
+    { x: x + Math.sign(sx) * (w / 2 + .12), rot: Math.PI / 2, span: dep, axis: 'x', outward: Math.sign(sx) }
   ];
   const floorsN = Math.max(2, floors);
   for (const face of faces) {
@@ -132,7 +166,7 @@ function building(x, z, sx, sz) {
         const pz = face.axis === 'z' ? face.z : z + along;
         const rot = face.rot;
         addItem(frameItems, px, y, pz, winW + .28, winH + .28, .18, null, rot);
-        addItem(glassItems, px, y, pz + (face.axis === 'z' ? face.outward : 0) * .12, winW, winH, .11,
+        addItem(glassItems, px + (face.axis === 'x' ? face.outward * .12 : 0), y, pz + (face.axis === 'z' ? face.outward : 0) * .12, winW, winH, .11,
           pick([0x416879, 0x537c88, 0x66838a, 0x344c5b, 0x81969a]), rot);
         if (f > 0 && Math.random() < .34) {
           // A small projecting balcony with a simple metal guardrail.
@@ -154,8 +188,7 @@ function building(x, z, sx, sz) {
         face.axis === 'z' ? face.span + .45 : .38,
         .16,
         face.axis === 'z' ? .38 : face.span + .45,
-        0xc4bfb3,
-        face.rot);
+        0xc4bfb3);
     }
     // Colored shop fascia and a fabric awning at street level.
     addItem(canopyItems,
@@ -165,8 +198,7 @@ function building(x, z, sx, sz) {
       face.axis === 'z' ? face.span * .9 : .42,
       .72,
       face.axis === 'z' ? .42 : face.span * .9,
-      shopColor,
-      face.rot);
+      shopColor);
     addItem(canopyItems,
       face.axis === 'z' ? x : face.x + face.outward * .75,
       2.15,
@@ -174,8 +206,7 @@ function building(x, z, sx, sz) {
       face.axis === 'z' ? face.span * .88 : 1.55,
       .13,
       face.axis === 'z' ? 1.55 : face.span * .88,
-      shopColor,
-      face.rot);
+      shopColor);
     // Pilasters add rhythm and a believable edge to the shopfront.
     for (let p = 0; p <= cols; p++) {
       const along = -face.span / 2 + p * (face.span / cols);
@@ -193,15 +224,26 @@ function building(x, z, sx, sz) {
   // A few facade fins give newer buildings a distinct modern identity.
   if (floors >= 4 && Math.random() < .5) {
     for (let f = 0; f < floors; f++) for (const side of [-1, 1]) {
-      addItem(accentItems, x + side * (w * .39), (f + .5) * fh, z - Math.sign(sz) * (dep / 2 + .2), .22, fh * .82, .22, 0xe2ddd1);
+      addItem(accentItems, x + side * (w * .39), (f + .5) * fh, z + Math.sign(sz) * (dep / 2 + .2), .22, fh * .82, .22, 0xe2ddd1);
     }
   }
+}
+
+// Gedung pencakar langit sebagai penanda kota.
+const towerMat = M(0x8fb8d0, { map: tex(256, (g, s) => { winTex && g.drawImage(winTex.image, 0, 0, s, s); }, 8, 16), metalness: .8, roughness: .14 });
+function tower(x, z) {
+  for (const [w, h, y] of [[44, 80, 0], [34, 52, 80], [23, 34, 132]]) {
+    mesh(new THREE.BoxGeometry(w, h, w), towerMat, x, y + h / 2, z);
+    box(w + 2, 1.4, w + 2, curbMat, x, y + h, z);
+  }
+  cyl(.3, .8, 30, curbMat, x, 181, z);
 }
 
 for (let i = -5; i < 5; i++) for (let j = -5; j < 5; j++) {
   const bx = i * 80 + 40, bz = j * 80 + 40;
   // Leave a central civic plaza and space for the city's three signature landmarks.
   if (Math.abs(bx) === 40 && Math.abs(bz) === 40) continue;
+  if (bx === 40 && bz === 120) { tower(bx, bz); continue; }
   for (const sx of [-15, 15]) for (const sz of [-15, 15]) building(bx + sx, bz + sz, sx, sz);
 }
 
